@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enkripsi & Dekripsi Online — Caesar, Vigenere, Base64</title>
+  <meta name="description"
+    content="Tools enkripsi dan dekripsi gratis online. Mendukung Caesar Cipher, Vigenere Cipher, dan Base64. Mudah, cepat, dan aman.">
+  <meta name="monetag" content="f3521ba32e356b4b73a30e2c3a7b256c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Monetag -->
+  <script src="//tag.monetag.com/10953767.js"></script>
+
+  <style>
+    :root {
+      --purple: #7F77DD;
+      --purple-dark: #534AB7;
+      --purple-light: #EEEDFE;
+      --purple-mid: #AFA9EC;
+      --bg: #0e0c1a;
+      --surface: #16132a;
+      --surface2: #1e1a35;
+      --border: rgba(127, 119, 221, 0.2);
+      --text: #f0eeff;
+      --text-muted: #9893c4;
+      --ad-bg: rgba(19, 16, 34, 0.6);
+      --ad-border: rgba(127, 119, 221, 0.15);
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f4ff;
+      --surface: #ffffff;
+      --surface2: #EEEDFE;
+      --border: rgba(83, 74, 183, 0.15);
+      --text: #1a1733;
+      --text-muted: #6b63b5;
+      --ad-bg: rgba(238, 237, 254, 0.5);
+      --ad-border: rgba(83, 74, 183, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ---- TOPBAR ---- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--purple);
+      letter-spacing: 0.04em;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .theme-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: 'Syne', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .theme-btn:hover {
+      color: var(--purple);
+      border-color: var(--purple);
+    }
+
+    /* ---- AD LEADERBOARD ---- */
+    .ad-leaderboard {
+      background: var(--ad-bg);
+      border: 1px dashed var(--ad-border);
+      border-radius: 10px;
+      margin: 14px 0;
+      padding: 8px;
+      text-align: center;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ad-tag {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      opacity: 0.5;
+      margin-bottom: 4px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .ad-placeholder {
+      font-size: 11px;
+      color: var(--text-muted);
+      opacity: 0.35;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* ---- HERO ---- */
+    .hero {
+      padding: 20px 0 8px;
+    }
+
+    .hero h1 {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .hero h1 span {
+      color: var(--purple);
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* ---- TABS ---- */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 14px 0;
+    }
+
+    .tab {
+      padding: 8px 20px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Syne', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      background: var(--purple);
+      color: #fff;
+      border-color: var(--purple);
+    }
+
+    .tab:hover:not(.active) {
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+
+    /* ---- LAYOUT ---- */
+    .layout {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding-bottom: 40px;
+    }
+
+    /* ---- MAIN CARD ---- */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .info-box {
+      background: var(--surface2);
+      border-left: 3px solid var(--purple);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .info-box strong {
+      color: var(--purple);
+    }
+
+    .field-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 13px;
+      padding: 12px 14px;
+      resize: vertical;
+      min-height: 110px;
+      font-family: 'Space Mono', monospace;
+      outline: none;
+      transition: border 0.2s;
+      line-height: 1.6;
+    }
+
+    textarea:focus {
+      border-color: var(--purple);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .field {
+      flex: 1;
+    }
+
+    input[type=number],
+    input[type=text],
+    select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 13px;
+      padding: 10px 14px;
+      font-family: 'Syne', sans-serif;
+      outline: none;
+      transition: border 0.2s;
+      appearance: none;
+    }
+
+    input[type=number]:focus,
+    input[type=text]:focus,
+    select:focus {
+      border-color: var(--purple);
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239893c4' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-run {
+      flex: 1;
+      background: var(--purple);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: 'Syne', sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-run:hover {
+      background: var(--purple-dark);
+    }
+
+    .btn-run:active {
+      transform: scale(0.98);
+    }
+
+    .btn-copy {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Syne', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+
+    .btn-copy.copied {
+      border-color: #1D9E75;
+      color: #1D9E75;
+      background: rgba(29, 158, 117, 0.08);
+    }
+
+    .result-section {
+      margin-top: 18px;
+    }
+
+    .result-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .result-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      min-height: 60px;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      color: var(--text);
+      word-break: break-all;
+      line-height: 1.7;
+    }
+
+    .result-empty {
+      color: var(--text-muted);
+      opacity: 0.4;
+    }
+
+    /* ---- SIDEBAR ---- */
+    .sidebar {
+      width: 160px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ad-side {
+      background: var(--ad-bg);
+      border: 1px dashed var(--ad-border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .ad-side-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    /* ---- FOOTER ---- */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 0;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      opacity: 0.6;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 600px) {
+      .sidebar {
+        display: none;
+      }
+
+      .hero h1 {
+        font-size: 20px;
+      }
+
+      .tabs {
+        flex-wrap: wrap;
+      }
+
+      .row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="logo">// IKYOne.ENKRIP.TOOLS</div>
+      <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">☀ Light</button>
+    </div>
+
+    <!-- AD LEADERBOARD TOP -->
+    <div class="ad-leaderboard">
+      <div class="ad-tag">Advertisement</div>
+      <script>
+        (function (s) {
+          s.dataset.zone = '10953840', s.src = 'https://al5sm.com/tag.min.js'
+        })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement(
+          'script')))
+      </script>
+
+    </div>
+
+    <!-- HERO -->
+    <div class="hero">
+      <h1>Enkripsi & <span>Dekripsi</span> Online</h1>
+      <p>Tools kriptografi gratis — Caesar Cipher, Vigenere Cipher, Base64</p>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('caesar', this)">Caesar Cipher</button>
+      <button class="tab" onclick="switchTab('vigenere', this)">Vigenere Cipher</button>
+      <button class="tab" onclick="switchTab('base64', this)">Base64</button>
+    </div>
+
+    <!-- LAYOUT -->
+    <div class="layout">
+
+      <!-- MAIN CARD -->
+      <div class="card">
+
+        <!-- CAESAR -->
+        <div id="caesar" class="panel active">
+          <div class="info-box">
+            Geser setiap huruf sebesar <strong>N</strong> posisi dalam alfabet. Contoh: shift 3, huruf
+            <strong>A</strong> menjadi <strong>D</strong>. Salah satu metode enkripsi tertua di dunia.
+          </div>
+          <label class="field-label">Teks Input</label>
+          <textarea id="c-input" placeholder="Ketik teks yang ingin dienkripsi / didekripsi..."></textarea>
+          <div class="row">
+            <div class="field">
+              <label class="field-label">Kunci (Angka Pergeseran)</label>
+              <input type="number" id="c-shift" value="3" min="1" max="25">
+            </div>
+            <div class="field">
+              <label class="field-label">Mode</label>
+              <select id="c-mode">
+                <option value="enc">Enkripsi</option>
+                <option value="dec">Dekripsi</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-run" onclick="runCaesar()">Jalankan</button>
+            <button class="btn-copy" id="c-copy" onclick="copyResult('c-result', 'c-copy')">Salin Hasil</button>
+          </div>
+          <div class="result-section">
+            <span class="result-label">Hasil</span>
+            <div class="result-box" id="c-result"><span class="result-empty">Hasil akan muncul di sini...</span></div>
+          </div>
+        </div>
+
+        <!-- VIGENERE -->
+        <div id="vigenere" class="panel">
+          <div class="info-box">
+            Enkripsi polialfabetik yang menggunakan <strong>kata kunci</strong> untuk menggeser setiap huruf secara
+            berbeda. Jauh lebih kuat dari Caesar Cipher.
+          </div>
+          <label class="field-label">Teks Input</label>
+          <textarea id="v-input" placeholder="Ketik teks yang ingin dienkripsi / didekripsi..."></textarea>
+          <div class="row">
+            <div class="field">
+              <label class="field-label">Kata Kunci</label>
+              <input type="text" id="v-key" placeholder="Contoh: KUNCI">
+            </div>
+            <div class="field">
+              <label class="field-label">Mode</label>
+              <select id="v-mode">
+                <option value="enc">Enkripsi</option>
+                <option value="dec">Dekripsi</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-run" onclick="runVigenere()">Jalankan</button>
+            <button class="btn-copy" id="v-copy" onclick="copyResult('v-result', 'v-copy')">Salin Hasil</button>
+          </div>
+          <div class="result-section">
+            <span class="result-label">Hasil</span>
+            <div class="result-box" id="v-result"><span class="result-empty">Hasil akan muncul di sini...</span></div>
+          </div>
+        </div>
+
+        <!-- BASE64 -->
+        <div id="base64" class="panel">
+          <div class="info-box">
+            Ubah teks menjadi format <strong>Base64</strong> atau decode kembali ke teks asli. Banyak digunakan di web,
+            API, dan email untuk mengenkode data biner.
+          </div>
+          <label class="field-label">Teks Input</label>
+          <textarea id="b-input" placeholder="Ketik teks atau Base64 string..."></textarea>
+          <div class="row">
+            <div class="field">
+              <label class="field-label">Mode</label>
+              <select id="b-mode">
+                <option value="enc">Encode (Teks → Base64)</option>
+                <option value="dec">Decode (Base64 → Teks)</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-run" onclick="runBase64()">Jalankan</button>
+            <button class="btn-copy" id="b-copy" onclick="copyResult('b-result', 'b-copy')">Salin Hasil</button>
+          </div>
+          <div class="result-section">
+            <span class="result-label">Hasil</span>
+            <div class="result-box" id="b-result"><span class="result-empty">Hasil akan muncul di sini...</span></div>
+          </div>
+        </div>
+
+      </div><!-- end .card -->
+
+      <!-- SIDEBAR ADS -->
+      <div class="sidebar">
+        <div class="ad-side">
+          <div class="ad-tag">Ad</div>
+          <div class="ad-side-inner" style="min-height:250px;">
+            <script src="https://5gvci.com/act/files/tag.min.js?z=10953847" data-cfasync="false" async></script>
+          </div>
+        </div>
+
+        <div class="ad-side">
+          <div class="ad-tag">Ad</div>
+          <div class="ad-side-inner" style="min-height:120px;">
+            <script src="https://5gvci.com/act/files/tag.min.js?z=10953847" data-cfasync="false" async></script>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end .layout -->
+
+    <!-- AD FOOTER -->
+    <div class="ad-leaderboard" style="margin-bottom:20px;">
+      <div class="ad-tag">Advertisement</div>
+      <script src="https://5gvci.com/act/files/tag.min.js?z=10953847" data-cfasync="false" async></script>
+    </div>
+
+    <footer>
+      &copy; 2025 enkrip.tools — Dibuat dengan ❤ menggunakan JavaScript
+    </footer>
+
+  </div><!-- end .wrap -->
+
+  <script>
+    // ---- THEME TOGGLE ----
+    function toggleTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById('theme-btn');
+      if (html.getAttribute('data-theme') === 'dark') {
+        html.setAttribute('data-theme', 'light');
+        btn.textContent = '🌙 Dark';
+      } else {
+        html.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀ Light';
+      }
+    }
+
+    // ---- TAB SWITCH ----
+    function switchTab(id, el) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      el.classList.add('active');
+    }
+
+    // ---- CAESAR CIPHER ----
+    function runCaesar() {
+      const txt = document.getElementById('c-input').value;
+      const shift = parseInt(document.getElementById('c-shift').value) || 3;
+      const isDec = document.getElementById('c-mode').value === 'dec';
+      const s = isDec ? 26 - (shift % 26) : shift % 26;
+
+      if (!txt.trim()) {
+        setResult('c-result', 'Masukkan teks terlebih dahulu.');
+        return;
+      }
+
+      const res = txt.split('').map(c => {
+        if (/[a-z]/.test(c)) return String.fromCharCode((c.charCodeAt(0) - 97 + s) % 26 + 97);
+        if (/[A-Z]/.test(c)) return String.fromCharCode((c.charCodeAt(0) - 65 + s) % 26 + 65);
+        return c;
+      }).join('');
+
+      setResult('c-result', res);
+    }
+
+    // ---- VIGENERE CIPHER ----
+    function runVigenere() {
+      const txt = document.getElementById('v-input').value;
+      const key = document.getElementById('v-key').value.toUpperCase().replace(/[^A-Z]/g, '') || 'KUNCI';
+      const isDec = document.getElementById('v-mode').value === 'dec';
+
+      if (!txt.trim()) {
+        setResult('v-result', 'Masukkan teks terlebih dahulu.');
+        return;
+      }
+
+      let ki = 0,
+        res = '';
+      for (let c of txt) {
+        if (/[a-zA-Z]/.test(c)) {
+          const base = c === c.toUpperCase() ? 65 : 97;
+          const kc = key[ki % key.length].charCodeAt(0) - 65;
+          const shift = isDec ? 26 - kc : kc;
+          res += String.fromCharCode((c.charCodeAt(0) - base + shift) % 26 + base);
+          ki++;
+        } else {
+          res += c;
+        }
+      }
+
+      setResult('v-result', res);
+    }
+
+    // ---- BASE64 ----
+    function runBase64() {
+      const txt = document.getElementById('b-input').value;
+      const isDec = document.getElementById('b-mode').value === 'dec';
+
+      if (!txt.trim()) {
+        setResult('b-result', 'Masukkan teks terlebih dahulu.');
+        return;
+      }
+
+      try {
+        const res = isDec ?
+          decodeURIComponent(escape(atob(txt))) :
+          btoa(unescape(encodeURIComponent(txt)));
+        setResult('b-result', res);
+      } catch (e) {
+        setResult('b-result', 'Error: Input tidak valid untuk di-decode. Pastikan format Base64 benar.');
+      }
+    }
+
+    // ---- HELPERS ----
+    function setResult(id, text) {
+      document.getElementById(id).textContent = text;
+    }
+
+    function copyResult(resultId, btnId) {
+      const box = document.getElementById(resultId);
+      const txt = box.textContent;
+      if (!txt || txt.includes('muncul di sini') || txt.includes('terlebih dahulu')) return;
+
+      navigator.clipboard.writeText(txt).then(() => {
+        const btn = document.getElementById(btnId);
+        const orig = btn.textContent;
+        btn.textContent = '✓ Tersalin!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+
+</html>
